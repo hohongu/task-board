@@ -75,9 +75,13 @@ h1 {
 }
 
 .page-button {
-  width: 32px;
+  min-width: 32px;
+  max-width: 160px;
   height: 32px;
-  padding: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   background: #e5e7eb;
@@ -88,6 +92,19 @@ h1 {
 
 .page-button:hover {
   background: #d1d5db;
+}
+
+.page-name-input {
+  box-sizing: border-box;
+  width: 160px;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 14px;
+  outline: 2px solid #bfdbfe;
 }
 
 .page-button.active,

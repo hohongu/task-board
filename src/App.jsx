@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import TaskItem from "./TaskItem.jsx";
 
 const STORAGE_KEY = "task-board:tasks";
+const PAGE_NAMES_KEY = "task-board:page-names";
 
 // タスクの状態。押下するたびに
 // 黒の普通(normal) → 黒の太字(bold) → 青の太字(blue) → 赤の太字(red) → 取り消し線+グレー(done) → 黒の普通 と切り替わる
@@ -11,6 +12,16 @@ const STATUS_ORDER = ["normal", "bold", "blue", "red", "done"];
 const COLUMNS = ["A", "B", "C", "D"];
 const PAGES = [1, 2, 3];
 const PAGE_LABELS = ["①", "②", "③"];
+
+function loadPageNames() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PAGE_NAMES_KEY));
+    if (!saved || typeof saved !== "object") return {};
+    return saved;
+  } catch {
+    return {};
+  }
+}
 
 // localStorageから読み込む（無い・壊れている場合は空配列）
 function loadTasks() {
@@ -44,12 +55,46 @@ function App() {
       // 保存できない環境（容量超過・プライベートモード等）では無視する
     }
   }, [tasks]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PAGE_NAMES_KEY, JSON.stringify(pageNames));
+    } catch {
+      // 保存できない環境では無視する
+    }
+  }, [pageNames]);
+
   const [title, setTitle] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageNames, setPageNames] = useState(loadPageNames);
+  const [editingPage, setEditingPage] = useState(null);
+  const [pageNameDraft, setPageNameDraft] = useState("");
   const [dragId, setDragId] = useState(null); // ドラッグ中のタスクID
   const [overId, setOverId] = useState(null); // ドロップ先候補のタスクID
   const [overPosition, setOverPosition] = useState(null); // 挿入位置
   const [overColumn, setOverColumn] = useState(null); // 列の末尾へのドロップ候補
+
+  const startEditingPage = (page, index) => {
+    setEditingPage(page);
+    setPageNameDraft(pageNames[page] || PAGE_LABELS[index]);
+  };
+
+  const savePageName = (page) => {
+    const name = pageNameDraft.trim();
+    setPageNames((names) => {
+      if (!name) {
+        const nextNames = { ...names };
+        delete nextNames[page];
+        return nextNames;
+      }
+      return { ...names, [page]: name };
+    });
+    setEditingPage(null);
+  };
+
+  const cancelEditingPage = () => {
+    setEditingPage(null);
+  };
 
   const addTask = (e) => {
     e.preventDefault();
@@ -132,22 +177,46 @@ function App() {
           <button type="submit">追加</button>
         </form>
         <nav className="page-selector" aria-label="タスクページ">
-          {PAGES.map((page, index) => (
-            <button
-              key={page}
-              type="button"
-              className={
-                currentPage === page
-                  ? "page-button active"
-                  : "page-button"
-              }
-              aria-label={`${page}ページ`}
-              aria-pressed={currentPage === page}
-              onClick={() => setCurrentPage(page)}
-            >
-              {PAGE_LABELS[index]}
-            </button>
-          ))}
+          {PAGES.map((page, index) =>
+            editingPage === page ? (
+              <input
+                key={page}
+                type="text"
+                className="page-name-input"
+                value={pageNameDraft}
+                autoFocus
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setPageNameDraft(e.target.value)}
+                onBlur={() => savePageName(page)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    savePageName(page);
+                  } else if (e.key === "Escape") {
+                    cancelEditingPage();
+                  }
+                }}
+                aria-label={`${page}ページの名前を編集`}
+              />
+            ) : (
+              <button
+                key={page}
+                type="button"
+                className={
+                  currentPage === page
+                    ? "page-button active"
+                    : "page-button"
+                }
+                aria-label={`${pageNames[page] || PAGE_LABELS[index]}ページ`}
+                title="ダブルクリックでページ名を編集"
+                aria-pressed={currentPage === page}
+                onClick={() => setCurrentPage(page)}
+                onDoubleClick={() => startEditingPage(page, index)}
+              >
+                {pageNames[page] || PAGE_LABELS[index]}
+              </button>
+            )
+          )}
         </nav>
       </header>
 
