@@ -46,6 +46,15 @@ function loadTasks() {
 
 function App() {
   const [tasks, setTasks] = useState(loadTasks);
+  const [title, setTitle] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageNames, setPageNames] = useState(loadPageNames);
+  const [editingPage, setEditingPage] = useState(null);
+  const [pageNameDraft, setPageNameDraft] = useState("");
+  const [dragId, setDragId] = useState(null); // ドラッグ中のタスクID
+  const [overId, setOverId] = useState(null); // ドロップ先候補のタスクID
+  const [overPosition, setOverPosition] = useState(null); // 挿入位置
+  const [overColumn, setOverColumn] = useState(null); // 列の末尾へのドロップ候補
 
   // tasksが変わるたびに保存する
   useEffect(() => {
@@ -63,16 +72,6 @@ function App() {
       // 保存できない環境では無視する
     }
   }, [pageNames]);
-
-  const [title, setTitle] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageNames, setPageNames] = useState(loadPageNames);
-  const [editingPage, setEditingPage] = useState(null);
-  const [pageNameDraft, setPageNameDraft] = useState("");
-  const [dragId, setDragId] = useState(null); // ドラッグ中のタスクID
-  const [overId, setOverId] = useState(null); // ドロップ先候補のタスクID
-  const [overPosition, setOverPosition] = useState(null); // 挿入位置
-  const [overColumn, setOverColumn] = useState(null); // 列の末尾へのドロップ候補
 
   const startEditingPage = (page, index) => {
     setEditingPage(page);
